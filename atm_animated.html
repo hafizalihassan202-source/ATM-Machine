@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animated ATM Machine</title>
+<style>
+:root{color-scheme:light;--page:#e8eef0;--ink:#12262e;--body:#1d4e5f;--screen:#d9f4e4;--text:#0d3b2a;--key:#f4f6f7;--hi:#ffd166}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0e1a1f;--ink:#e3eef0;--body:#173c49;--screen:#0f3326;--text:#b9f5d3;--key:#24434f;--hi:#7a5a0b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:16px}
+main{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.atm{width:320px;background:var(--body);border-radius:20px 20px 6px 6px;padding:16px}
+.screen{height:200px;background:var(--screen);color:var(--text);border-radius:8px;padding:14px;white-space:pre-line;font:15px/1.6 monospace}
+.screen.in{animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.slot{height:10px;background:#000;border-radius:5px;margin:14px 30px 0;position:relative}
+.card,.cash{position:absolute;left:50%;top:5px;width:100px;margin-left:-50px;border-radius:4px;opacity:0;pointer-events:none;text-align:center;font-weight:700}
+.card{height:34px;background:#e0a526;color:#222;line-height:34px}
+.cash{height:44px;background:#7bc47f;color:#113d17;line-height:44px;border:2px dashed #113d17}
+.card.go{animation:card 1.4s forwards}
+.cash.out{animation:out 2s forwards}
+.cash.put{animation:out 1.6s reverse}
+@keyframes card{0%{opacity:1;transform:translateY(40px)}100%{opacity:0;transform:translateY(-12px) scaleY(.1)}}
+@keyframes out{0%{opacity:1;transform:translateY(-10px) scaleY(.1)}50%,85%{opacity:1;transform:translateY(8px)}100%{opacity:0;transform:translateY(20px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:56px}
+button{font:600 17px system-ui;padding:11px;border:0;border-radius:8px;background:var(--key);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #0006}
+button:active{transform:translateY(3px);box-shadow:none}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.code{flex:1 1 300px;max-width:460px}
+pre{overflow-x:auto;font:13px/1.7 monospace;margin:0}
+pre div{padding:2px 8px;border-radius:4px;transition:background .3s;white-space:pre}
+pre div.on{background:var(--hi)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="atm" id="atm">
+  <div class="screen" id="screen" aria-live="polite"></div>
+  <div class="slot"><div class="card go" id="card">CARD</div><div class="cash" id="cash">Rs.</div></div>
+  <div class="pad" id="pad"></div>
+</section>
+<section class="code">
+  <h2>C++ logic running now</h2>
+  <pre id="code"></pre>
+</section>
+</main>
+<script>
+const lines=["while (enteredPin != pin && attempts < 3)","if (enteredPin != pin)  // card blocked","do { show menu; cin >> choice;","case 1: cout << balance;","case 2: if (amount > 0)","    balance = balance + amount;","case 3: if (amount > 0 && amount <= balance)","    balance = balance - amount;","case 4: // exit","default: // invalid choice"];
+const $=id=>document.getElementById(id);
+lines.forEach(t=>{const d=document.createElement("div");d.textContent=t;$("code").appendChild(d)});
+let state,typed,attempts,balance;
+const menu="1. Check Balance\n2. Deposit\n3. Withdraw\n4. Exit";
+function light(...n){[...$("code").children].forEach((d,i)=>d.classList.toggle("on",n.includes(i)))}
+function show(text){const s=$("screen");s.textContent=text;s.classList.remove("in");void s.offsetWidth;s.classList.add("in")}
+function anim(id,cls){const e=$(id);e.className=e.id;void e.offsetWidth;e.classList.add(cls)}
+function start(){state="pin";typed="";attempts=0;balance=25000;anim("card","go");light(0);show("Welcome to the ATM\n\nEnter your PIN (1234)\nthen press OK")}
+function toMenu(msg,...n){state="menu";typed="";light(2,...n);show((msg?msg+"\n\n":"")+menu)}
+function ok(){
+  const v=Number(typed);
+  if(typed==="")return;
+  typed="";
+  if(state==="pin"){
+    attempts++;
+    if(v===1234)return toMenu("PIN correct.");
+    anim("atm","shake");
+    if(attempts<3){light(0);return show("Wrong PIN.\nTries left: "+(3-attempts))}
+    state="end";light(1);return show("Wrong PIN. Card blocked.\n\nPress C to restart.");
+  }
+  if(state==="menu"){
+    if(v===1)return toMenu("Balance: Rs. "+balance,3);
+    if(v===2){state="dep";light(4);return show("Enter amount to deposit:")}
+    if(v===3){state="wd";light(6);return show("Enter amount to withdraw:")}
+    if(v===4){state="end";light(8);anim("card","go");return show("Thank you for using the ATM.\n\nPress C to restart.")}
+    return toMenu("Invalid choice.",9);
+  }
+  if(state==="dep"){
+    if(v>0){balance+=v;anim("cash","put");return toMenu("Deposit successful.",4,5)}
+    anim("atm","shake");return toMenu("Invalid amount.",4);
+  }
+  if(state==="wd"){
+    if(v>0&&v<=balance){balance-=v;anim("cash","out");return toMenu("Please take your cash.",6,7)}
+    anim("atm","shake");return toMenu("Invalid amount or low balance.",6);
+  }
+}
+function press(k){
+  if(k==="C"){
+    if(state==="end")return start();
+    typed="";
+  }else if(k==="OK")return ok();
+  else if(state!=="end"&&typed.length<7)typed+=k;
+  if(state==="end")return;
+  const base=$("screen").textContent.split("\n> ")[0];
+  $("screen").textContent=base+(typed?"\n> "+(state==="pin"?"*".repeat(typed.length):typed):"");
+}
+["1","2","3","4","5","6","7","8","9","C","0","OK"].forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=()=>press(k);$("pad").appendChild(b)});
+document.addEventListener("keydown",e=>{
+  if(/^\d$/.test(e.key))press(e.key);
+  else if(e.key==="Enter"){e.preventDefault();press("OK")}
+  else if(e.key==="Backspace")press("C");
+});
+start();
+</script>
+
+
+</body>
+</html>
