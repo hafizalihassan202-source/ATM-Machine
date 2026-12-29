@@ -4,14 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Animated ATM Machine</title>
-<link rel="stylesheet" href="atm_animated.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="intro" role="status">
+  <div class="door l"></div><div class="door r"></div>
+  <div class="hello">
+    <div class="ring"><div class="chip">ATM</div></div>
+    <div class="word"><span style="--i:0">W</span><span style="--i:1">E</span><span style="--i:2">L</span><span style="--i:3">C</span><span style="--i:4">O</span><span style="--i:5">M</span><span style="--i:6">E</span></div>
+    <p>Your money, one PIN away</p>
+    <div class="bar"><i></i></div>
+  </div>
+</div>
 <main>
 <section class="atm" id="atm">
-  <h1>Green Bank ATM</h1>
-  <div class="bezel"><div class="screen" id="screen" aria-live="polite"></div></div>
-  <div class="label">Card, cash and receipt</div>
+  <div class="screen" id="screen" aria-live="polite"></div>
+  <button id="exit" hidden>Exit</button>
   <div class="slot"><div class="item card go" id="card">ATM CARD</div><div class="item note" id="cash">Rs.</div><div class="item receipt" id="receipt"></div></div>
   <div class="pad" id="pad"></div>
 </section>
@@ -30,15 +38,20 @@ const menu="1. Check Balance\n2. Deposit\n3. Withdraw\n4. Exit";
 function light(...n){[...$("code").children].forEach((d,i)=>d.classList.toggle("on",n.includes(i)))}
 function show(text){const s=$("screen");s.textContent=text;s.classList.remove("in");void s.offsetWidth;s.classList.add("in")}
 function anim(id,cls){const e=$(id);e.classList.remove("go","out","put","print","shake");void e.offsetWidth;e.classList.add(cls)}
-function start(){state="pin";typed="";attempts=0;balance=25000;anim("card","go");light(0);show("Welcome to the ATM\n\nEnter your PIN (1234)\nthen press OK")}
+function start(){$("exit").hidden=true;state="pin";typed="";attempts=0;balance=25000;anim("card","go");light(0);show("Welcome to the ATM\n\nEnter your PIN\nthen press OK")}
 function toMenu(msg,...n){state="menu";typed="";light(2,...n);show((msg?msg+"\n\n":"")+menu)}
 function ok(){
   const v=Number(typed);
   if(typed==="")return;
   typed="";
   if(state==="pin"){
+    if(v===1234){
+      state="joke";light();anim("atm","shake");
+      show("To tu berozgar hy, tery kon sa account aya ? \u{1F604}\n\nExit duba aur nikal ga yahan sy.");
+      $("exit").hidden=false;return;
+    }
     attempts++;
-    if(v===1234)return toMenu("PIN correct.");
+    if(v===2416)return toMenu("PIN correct.");
     anim("atm","shake");
     if(attempts<3){light(0);return show("Wrong PIN.\nTries left: "+(3-attempts))}
     state="end";light(1);return show("Wrong PIN. Card blocked.\n\nPress C to restart.");
@@ -60,6 +73,7 @@ function ok(){
   }
 }
 function press(k){
+  if(state==="joke")return;
   if(k==="C"){
     if(state==="end")return start();
     typed="";
@@ -80,14 +94,23 @@ let timers=[];
 function stop(){timers.forEach(clearTimeout);timers=[]}
 $("demo").onclick=()=>{
   stop();start();
-  ["1","2","3","4","OK","3","OK","5","0","0","OK","2","OK","1","0","0","0","OK","1","OK","4","OK"].forEach((k,i)=>timers.push(setTimeout(()=>{
+  ["2","4","1","6","OK","3","OK","5","0","0","OK","2","OK","1","0","0","0","OK","1","OK","4","OK"].forEach((k,i)=>timers.push(setTimeout(()=>{
     const b=[...$("pad").children].find(x=>x.textContent===k);
     b.classList.add("tap");setTimeout(()=>b.classList.remove("tap"),200);press(k);
   },1500+i*900)));
 };
 $("pad").addEventListener("pointerdown",stop);
 document.addEventListener("keydown",stop);
+$("exit").onclick=()=>{
+  state="end";$("exit").hidden=true;light(8);anim("card","go");
+  show("Allah Hafiz!\n\nPress C to restart.");
+};
 start();
+setTimeout(()=>{
+  $("intro").classList.add("close");
+  anim("card","go");
+  setTimeout(()=>$("intro").remove(),1200);
+},3400);
 </script>
 </body>
 </html>
