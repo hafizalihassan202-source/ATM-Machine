@@ -4,36 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Animated ATM Machine</title>
-<style>
-:root{color-scheme:light;--page:#e8eef0;--ink:#12262e;--body:#1d4e5f;--screen:#d9f4e4;--text:#0d3b2a;--key:#f4f6f7;--hi:#ffd166}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0e1a1f;--ink:#e3eef0;--body:#173c49;--screen:#0f3326;--text:#b9f5d3;--key:#24434f;--hi:#7a5a0b}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:16px}
-main{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
-.atm{width:320px;background:var(--body);border-radius:20px 20px 6px 6px;padding:16px}
-.screen{height:200px;background:var(--screen);color:var(--text);border-radius:8px;padding:14px;white-space:pre-line;font:15px/1.6 monospace}
-.screen.in{animation:in .4s}
-@keyframes in{from{opacity:0;transform:translateY(6px)}}
-.slot{height:10px;background:#000;border-radius:5px;margin:14px 30px 0;position:relative}
-.card,.cash{position:absolute;left:50%;top:5px;width:100px;margin-left:-50px;border-radius:4px;opacity:0;pointer-events:none;text-align:center;font-weight:700}
-.card{height:34px;background:#e0a526;color:#222;line-height:34px}
-.cash{height:44px;background:#7bc47f;color:#113d17;line-height:44px;border:2px dashed #113d17}
-.card.go{animation:card 1.4s forwards}
-.cash.out{animation:out 2s forwards}
-.cash.put{animation:out 1.6s reverse}
-@keyframes card{0%{opacity:1;transform:translateY(40px)}100%{opacity:0;transform:translateY(-12px) scaleY(.1)}}
-@keyframes out{0%{opacity:1;transform:translateY(-10px) scaleY(.1)}50%,85%{opacity:1;transform:translateY(8px)}100%{opacity:0;transform:translateY(20px)}}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:56px}
-button{font:600 17px system-ui;padding:11px;border:0;border-radius:8px;background:var(--key);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #0006}
-button:active{transform:translateY(3px);box-shadow:none}
-.shake{animation:shake .4s}
-@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
-.code{flex:1 1 300px;max-width:460px}
-pre{overflow-x:auto;font:13px/1.7 monospace;margin:0}
-pre div{padding:2px 8px;border-radius:4px;transition:background .3s;white-space:pre}
-pre div.on{background:var(--hi)}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
-</style>
+<link rel="stylesheet" href="atm_animated.css">
 </head>
 <body>
 <main>
